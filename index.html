@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Alan Gonzalez's interactive FP&A Playground: practical SaaS revenue, budget vs. actual, and headcount simulations developed while learning finance analytics with AI assistance.">
+  <meta name="theme-color" content="#0c182a">
+  <title>FP&A Playground | Alan Gonzalez</title>
+  <style>
+    :root{--navy:#0c182a;--navy2:#12243a;--ink:#16253a;--muted:#597086;--border:#dfe8ee;--cream:#f5f8fb;--white:#fff;--teal:#07a28b;--teal-dark:#007b6e;--amber:#eaa845;--red:#bd5259;--blue:#4776ca;--shadow:0 16px 55px rgba(11,31,53,.09)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.55}
+    button,input{font:inherit}button{cursor:pointer}a{color:inherit} .wrap{width:min(1132px,calc(100% - 40px));margin:auto}
+    header{background:var(--navy);color:#f7fbff;position:relative;overflow:hidden}
+    header::before{content:"";position:absolute;width:590px;height:590px;border-radius:50%;background:radial-gradient(circle,rgba(34,185,173,.22),transparent 66%);right:-190px;top:-310px;pointer-events:none}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.11);position:relative}
+    .brand{font-weight:800;letter-spacing:.02em;font-size:15px}.brand small{display:block;font-size:10px;letter-spacing:.19em;color:#a1b8c8;text-transform:uppercase;font-weight:700;margin-top:1px}
+    .top-links{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.top-links a{color:#d0e1e9;text-decoration:none;font-size:12px;font-weight:650}.top-links a:hover{text-decoration:underline}
+    .hero{padding:63px 0 66px;position:relative;max-width:860px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#62ddc7;font-weight:750;font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+    .eyebrow::before{content:"";width:18px;height:2px;background:#62ddc7}
+    h1{font-weight:850;font-size:clamp(36px,5vw,62px);letter-spacing:-.055em;line-height:1.08;margin:17px 0 18px}
+    .hero p{font-size:16px;color:#b7cbd9;max-width:670px;margin:0;line-height:1.8}
+    .hero-chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}.chip{font-size:11px;color:#cce1e8;border:1px solid rgba(255,255,255,.19);padding:7px 11px;border-radius:100px}
+    main{padding:40px 0 55px}.section-kicker{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-weight:800;color:var(--teal-dark)}
+    .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:22px}.section-head h2{font-size:27px;letter-spacing:-.037em;margin:4px 0 0;line-height:1.25}.section-head p{font-size:12px;max-width:370px;color:var(--muted);margin:0}
+    .workspace{border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:white}
+    .tabs{display:flex;gap:0;background:#edf3f6;border-bottom:1px solid var(--border);overflow-x:auto}.tab{min-width:0;flex:1;border:0;border-right:1px solid #dee8ed;color:#52697a;text-align:left;background:transparent;padding:19px 20px;font-weight:750;line-height:1.25;display:flex;gap:13px;align-items:center;white-space:nowrap}
+    .tab:last-child{border-right:0}.tab span{display:inline-flex;align-items:center;justify-content:center;font-size:10px;border:1px solid #c6d5dc;border-radius:7px;width:29px;height:29px;color:#557386;flex-shrink:0}
+    .tab[aria-selected="true"]{background:white;color:var(--navy);box-shadow:inset 0 3px 0 var(--teal)}.tab[aria-selected="true"] span{color:var(--teal-dark);border-color:#c1e9e2;background:#ebfaf7}.tab:focus-visible,.reset:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2e9cbb;outline-offset:2px}
+    .panel{padding:27px 28px 30px}.panel[hidden]{display:none}.module-top{display:flex;align-items:start;justify-content:space-between;gap:16px;margin-bottom:24px}.module-top h3{font-size:24px;letter-spacing:-.035em;margin:0 0 6px}.module-top p{margin:0;color:var(--muted);font-size:13px;max-width:660px}.reset{background:white;color:#356275;border:1px solid #cadce3;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:760;white-space:nowrap}.reset:hover{background:#eef6f8}
+    .input-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin-bottom:22px}.control{background:#f4f8fa;border:1px solid #e3ecf0;border-radius:11px;padding:13px 12px 12px;min-width:0}.control-head{display:flex;align-items:center;justify-content:space-between;gap:4px}.control label{font-size:11px;line-height:1.3;color:#536b7e;font-weight:750}.control output{font-size:15px;color:#13324b;font-weight:850;white-space:nowrap}.control input[type=range]{width:100%;accent-color:var(--teal-dark);margin:13px 0 1px;cursor:pointer}.control .hint{font-size:10px;color:#8395a0}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:20px}.metric{background:#fff;border:1px solid var(--border);border-radius:12px;padding:17px 15px;min-width:0}.metric .klabel{font-size:10px;color:#678092;letter-spacing:.06em;text-transform:uppercase;font-weight:800}.metric strong{font-size:clamp(19px,2.25vw,27px);letter-spacing:-.05em;display:block;margin-top:5px;line-height:1.3}.metric .sub{font-size:11px;color:#78919d;margin-top:3px}.positive{color:#007d6e}.negative{color:#b54650}
+    .chart-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}.pane{border:1px solid var(--border);border-radius:12px;padding:19px;background:#fff;min-width:0}.pane h4{margin:0 0 2px;font-size:14px}.pane .desc{font-size:11px;color:#748898;margin:0 0 16px}.svg-chart{width:100%;height:auto;display:block;overflow:visible}.chart-label{font-family:inherit;font-size:10px;fill:#7891a1}.chart-gridline{stroke:#e6edf1;stroke-width:1}
+    .bridge-row{display:grid;grid-template-columns:88px 1fr 75px;gap:8px;align-items:center;margin:12px 0;font-size:11px}.bridge-row label{color:#5e7485}.bar-track{height:12px;border-radius:4px;background:#eef3f5;overflow:hidden;position:relative}.bar{height:100%;border-radius:4px;background:#678ecb;min-width:2px}.bar.good{background:#0aa78f}.bar.bad{background:#d66b73}.bridge-row b{text-align:right;font-size:11px;white-space:nowrap}
+    .insight{display:flex;align-items:flex-start;gap:12px;background:#eaf7f4;border-left:3px solid var(--teal);border-radius:0 10px 10px 0;padding:16px 17px;margin-top:16px}.insight .spark{color:#007e70;font-weight:850;font-size:16px;line-height:1}.insight h4{font-size:12px;margin:0 0 5px}.insight p{margin:0;color:#456d69;font-size:12px}
+    .method{margin-top:15px;border:1px dashed #bed1d9;border-radius:11px;padding:15px 17px;background:#fafcfd}.method summary{font-size:12px;font-weight:800;cursor:pointer;color:#37586d}.method p,.method li{font-size:12px;color:#597184}.method p:last-child{margin-bottom:0}.method code{background:#eaf2f5;padding:2px 5px;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;overflow-wrap:anywhere}
+    .lower{display:grid;grid-template-columns:1.15fr 1fr;gap:19px;margin-top:27px}.about{padding:27px;border-radius:15px;background:white;border:1px solid var(--border)}.about h3{font-size:19px;margin:0 0 10px;letter-spacing:-.026em}.about p{font-size:13px;color:#587083;margin:0 0 11px}.about p:last-child{margin-bottom:0}.steps{display:flex;flex-direction:column;gap:12px;margin-top:16px}.step{display:flex;gap:12px;align-items:flex-start}.step b{display:flex;justify-content:center;align-items:center;min-width:26px;height:26px;border-radius:7px;background:#e9f5f2;color:#008471;font-size:11px}.step span{font-size:12px;color:#587083;padding-top:3px}
+    .site-footer{border-top:1px solid #dbe5ec;margin-top:34px;padding:24px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:11px;color:#738795}.site-footer a{color:#385c70;font-weight:750;text-decoration:none}.site-footer a:hover{text-decoration:underline}
+    .kv-table{width:100%;border-collapse:collapse;font-size:12px}.kv-table th,.kv-table td{text-align:left;padding:8px 4px;border-bottom:1px solid #edf1f3}.kv-table th{color:#6b8393;font-size:10px;text-transform:uppercase;letter-spacing:.05em}.kv-table td:last-child,.kv-table th:last-child{text-align:right}.kv-table td:nth-child(2),.kv-table th:nth-child(2){text-align:right}.kv-table .total td{font-weight:850;color:#1d3c4c;border-top:2px solid #d7e4e9}
+    .stack-legend{display:flex;flex-wrap:wrap;gap:12px;margin:13px 0 3px;font-size:11px;color:#607a8c}.swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.stack{width:100%;height:37px;border-radius:8px;overflow:hidden;display:flex;background:#ebf1f4;margin-top:16px}.stack>div{height:100%;transition:width .2s}
+    .mono{font-variant-numeric:tabular-nums}
+    @media(max-width:950px){.input-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tab{padding:14px;gap:9px;font-size:12px}.chart-grid{grid-template-columns:1fr}.lower{grid-template-columns:1fr}}
+    @media(max-width:620px){.wrap{width:min(100% - 24px,1132px)}.topbar{padding:17px 0}.top-links{gap:10px}.top-links a{font-size:10px}.hero{padding:42px 0 43px}.hero p{font-size:14px}.hero-chips{gap:6px}.chip{font-size:10px}.section-head{display:block}.section-head p{margin-top:8px}.panel{padding:19px 14px 20px}.module-top{gap:9px;align-items:flex-start}.module-top h3{font-size:20px}.module-top p{font-size:12px}.input-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.control{padding:11px}.control label{font-size:10px}.control output{font-size:13px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:13px}.pane{padding:14px}.tab{font-size:11px;min-width:175px}.bridge-row{grid-template-columns:74px 1fr 69px}.lower{gap:12px}.about{padding:20px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav class="topbar" aria-label="Site links">
+      <div class="brand">ALAN GONZALEZ<small>Finance analytics portfolio</small></div>
+      <div class="top-links"><a href="https://github.com/AlanRamcesAnalytics">GitHub profile ↗</a><a href="https://github.com/AlanRamcesAnalytics/FPNA-Playground">View source ↗</a></div>
+    </nav>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="eyebrow">Interactive learning project · FP&A</div>
+      <h1 id="hero-title">Ask “what if.”<br>See what changes.</h1>
+      <p>My FP&A Playground is a place to explore how business decisions affect financial results. Adjust the assumptions below, follow the numbers, and see how I approach financial questions as I transition into financial planning and analysis.</p>
+      <div class="hero-chips"><span class="chip">SaaS revenue & retention</span><span class="chip">Budget vs. actual</span><span class="chip">Headcount & profitability</span><span class="chip">Simulated data · AI-assisted development</span></div>
+    </section>
+  </div>
+</header>
+<main class="wrap">
+  <div class="section-head"><div><div class="section-kicker">Explore the models</div><h2>Three ways to test a business decision</h2></div><p>Choose a scenario, change its assumptions, and compare the outcomes. All calculations run locally in your browser.</p></div>
+  <div class="workspace">
+    <div class="tabs" role="tablist" aria-label="Finance scenarios">
+      <button class="tab" id="tab-saas" role="tab" aria-controls="panel-saas" aria-selected="true" tabindex="0" data-panel="saas"><span>01</span>SaaS revenue & retention</button>
+      <button class="tab" id="tab-variance" role="tab" aria-controls="panel-variance" aria-selected="false" tabindex="-1" data-panel="variance"><span>02</span>Budget vs. actual</button>
+      <button class="tab" id="tab-headcount" role="tab" aria-controls="panel-headcount" aria-selected="false" tabindex="-1" data-panel="headcount"><span>03</span>Headcount & EBITDA</button>
+    </div>
+    <section class="panel" id="panel-saas" role="tabpanel" aria-labelledby="tab-saas">
+      <div class="module-top"><div><h3>What drives recurring revenue?</h3><p>Change customer acquisition, churn, pricing, expansion, and contraction. Watch how monthly recurring revenue (MRR) and retention respond.</p></div><button class="reset" data-reset="saas" type="button">↺ Reset</button></div>
+      <div class="input-grid">
+        <div class="control"><div class="control-head"><label for="s-new">New customers / month</label><output id="o-new" for="s-new">80</output></div><input id="s-new" type="range" min="0" max="200" step="5" value="80"><div class="hint">Added every month</div></div>
+        <div class="control"><div class="control-head"><label for="s-churn">Monthly churn</label><output id="o-churn" for="s-churn">3%</output></div><input id="s-churn" type="range" min="0" max="12" step="0.5" value="3"><div class="hint">Customers lost</div></div>
+        <div class="control"><div class="control-head"><label for="s-price">Price / customer</label><output id="o-price" for="s-price">$50</output></div><input id="s-price" type="range" min="20" max="120" step="5" value="50"><div class="hint">Monthly, for new customers</div></div>
+        <div class="control"><div class="control-head"><label for="s-exp">Monthly expansion</label><output id="o-exp" for="s-exp">3%</output></div><input id="s-exp" type="range" min="0" max="8" step="0.5" value="3"><div class="hint">Of opening MRR</div></div>
+        <div class="control"><div class="control-head"><label for="s-contract">Monthly contraction</label><output id="o-contract" for="s-contract">1%</output></div><input id="s-contract" type="range" min="0" max="8" step="0.5" value="1"><div class="hint">Of opening MRR</div></div>
+      </div>
+      <div class="metrics" aria-live="polite">
+        <div class="metric"><div class="klabel">December MRR</div><strong class="mono" id="k-mrr">—</strong><div class="sub">Ending monthly recurring revenue</div></div>
+        <div class="metric"><div class="klabel">Ending customers</div><strong class="mono" id="k-customers">—</strong><div class="sub">After December movements</div></div>
+        <div class="metric"><div class="klabel">December NRR</div><strong class="mono" id="k-nrr">—</strong><div class="sub">Excludes new customers</div></div>
+        <div class="metric"><div class="klabel">December GRR</div><strong class="mono" id="k-grr">—</strong><div class="sub">Excludes expansion & new MRR</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="pane"><h4>Monthly recurring revenue</h4><p class="desc">12-month forecast · beginning with 1,000 customers</p><svg class="svg-chart" id="saas-chart" viewBox="0 0 530 242" role="img" aria-label="Line chart of forecast monthly recurring revenue"></svg></div>
+        <div class="pane"><h4>December MRR movements</h4><p class="desc">How opening MRR becomes ending MRR</p><div id="mrr-bridge"></div></div>
+      </div>
+      <div class="insight"><span class="spark" aria-hidden="true">✳</span><div><h4>Analyst observation</h4><p id="saas-insight" aria-live="polite"></p></div></div>
+      <details class="method"><summary>Show the financial logic</summary><p><code>Ending customers = Opening customers + New customers − Churned customers</code></p><p><code>Ending MRR = Opening MRR + New + Expansion − Contraction − Churn MRR</code></p><p><code>NRR = (Opening MRR + Expansion − Contraction − Churn) / Opening MRR</code></p><p><code>GRR = (Opening MRR − Contraction − Churn) / Opening MRR</code></p><p>The model treats churn, expansion and contraction as percentages of the month's opening MRR. Customer counts are modeled continuously and rounded only for display. Revenue per new customer also sets the initial 1,000-customer MRR. This simplified forecast does not model separate customer cohorts, seasonality, or delayed recognition.</p></details>
+    </section>
+    <section class="panel" id="panel-variance" role="tabpanel" aria-labelledby="tab-variance" hidden>
+      <div class="module-top"><div><h3>Why can revenue beat budget while profit misses?</h3><p>Keep the budget fixed and adjust actual results. See which revenue and cost variances explain the EBITDA gap.</p></div><button class="reset" data-reset="variance" type="button">↺ Reset</button></div>
+      <div class="input-grid">
+        <div class="control"><div class="control-head"><label for="v-rev">Actual revenue</label><output id="o-v-rev" for="v-rev">$150k</output></div><input id="v-rev" type="range" min="100" max="200" step="1" value="150"><div class="hint">Budget $140k</div></div>
+        <div class="control"><div class="control-head"><label for="v-cogs">Actual COGS</label><output id="o-v-cogs" for="v-cogs">$39k</output></div><input id="v-cogs" type="range" min="20" max="65" step="1" value="39"><div class="hint">Budget $35k</div></div>
+        <div class="control"><div class="control-head"><label for="v-pay">Actual payroll</label><output id="o-v-pay" for="v-pay">$62k</output></div><input id="v-pay" type="range" min="35" max="90" step="1" value="62"><div class="hint">Budget $55k</div></div>
+        <div class="control"><div class="control-head"><label for="v-mark">Actual marketing</label><output id="o-v-mark" for="v-mark">$29k</output></div><input id="v-mark" type="range" min="5" max="50" step="1" value="29"><div class="hint">Budget $20k</div></div>
+        <div class="control"><div class="control-head"><label for="v-other">Other expenses</label><output id="o-v-other" for="v-other">$12k</output></div><input id="v-other" type="range" min="5" max="35" step="1" value="12"><div class="hint">Budget $10k</div></div>
+      </div>
+      <div class="metrics" aria-live="polite">
+        <div class="metric"><div class="klabel">Revenue variance</div><strong class="mono" id="v-rev-var">—</strong><div class="sub">Actual less budget</div></div>
+        <div class="metric"><div class="klabel">Budget EBITDA</div><strong class="mono" id="v-bud-ebitda">—</strong><div class="sub">Using modeled accounts</div></div>
+        <div class="metric"><div class="klabel">Actual EBITDA</div><strong class="mono" id="v-act-ebitda">—</strong><div class="sub">Using modeled accounts</div></div>
+        <div class="metric"><div class="klabel">EBITDA variance</div><strong class="mono" id="v-ebitda-var">—</strong><div class="sub">Favorable / unfavorable</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="pane"><h4>What explains the EBITDA variance?</h4><p class="desc">Positive values help EBITDA, negative values reduce it · $000s</p><div id="variance-bars"></div></div>
+        <div class="pane"><h4>Budget compared with actual</h4><p class="desc">Expense rows show positive spending amounts · $000s</p><table class="kv-table" id="variance-table"><thead><tr><th>Line item</th><th>Budget</th><th>Actual</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="insight"><span class="spark" aria-hidden="true">✳</span><div><h4>Analyst observation</h4><p id="variance-insight" aria-live="polite"></p></div></div>
+      <details class="method"><summary>Show the financial logic</summary><p><code>EBITDA = Revenue − COGS − Payroll − Marketing − Other operating expenses</code></p><p><code>Revenue variance = Actual revenue − Budget revenue</code></p><p><code>Expense impact on EBITDA = Budget expense − Actual expense</code></p><p><code>EBITDA variance = Sum of revenue and expense impacts</code></p><p>This is a simplified income statement illustration. COGS and operating expense figures exclude depreciation and amortization. Numbers here are hypothetical and do not come from the separate Excel Budget vs. Actual project.</p></details>
+    </section>
+    <section class="panel" id="panel-headcount" role="tabpanel" aria-labelledby="tab-headcount" hidden>
+      <div class="module-top"><div><h3>What does a hiring decision cost?</h3><p>Change staffing, compensation, revenue and margins to see how payroll flows through operating profitability.</p></div><button class="reset" data-reset="headcount" type="button">↺ Reset</button></div>
+      <div class="input-grid">
+        <div class="control"><div class="control-head"><label for="h-rev">Monthly revenue</label><output id="o-h-rev" for="h-rev">$200k</output></div><input id="h-rev" type="range" min="80" max="400" step="5" value="200"><div class="hint">Customer revenue</div></div>
+        <div class="control"><div class="control-head"><label for="h-hc">Headcount</label><output id="o-h-hc" for="h-hc">12</output></div><input id="h-hc" type="range" min="1" max="35" step="1" value="12"><div class="hint">Full-time employees</div></div>
+        <div class="control"><div class="control-head"><label for="h-salary">Average salary</label><output id="o-h-salary" for="h-salary">$65k</output></div><input id="h-salary" type="range" min="35" max="130" step="5" value="65"><div class="hint">Annual / employee</div></div>
+        <div class="control"><div class="control-head"><label for="h-burden">Benefits & taxes</label><output id="o-h-burden" for="h-burden">25%</output></div><input id="h-burden" type="range" min="0" max="50" step="5" value="25"><div class="hint">% of salary</div></div>
+        <div class="control"><div class="control-head"><label for="h-gm">Gross margin</label><output id="o-h-gm" for="h-gm">75%</output></div><input id="h-gm" type="range" min="35" max="90" step="5" value="75"><div class="hint">After COGS</div></div>
+        <div class="control"><div class="control-head"><label for="h-other">Other monthly OpEx</label><output id="o-h-other" for="h-other">$25k</output></div><input id="h-other" type="range" min="5" max="90" step="5" value="25"><div class="hint">Excludes payroll</div></div>
+      </div>
+      <div class="metrics" aria-live="polite">
+        <div class="metric"><div class="klabel">Monthly payroll</div><strong class="mono" id="h-payroll">—</strong><div class="sub">Salary + benefits & taxes</div></div>
+        <div class="metric"><div class="klabel">Payroll / revenue</div><strong class="mono" id="h-pay-pct">—</strong><div class="sub">Monthly burden ratio</div></div>
+        <div class="metric"><div class="klabel">Monthly EBITDA</div><strong class="mono" id="h-ebitda">—</strong><div class="sub">After modeled expenses</div></div>
+        <div class="metric"><div class="klabel">EBITDA margin</div><strong class="mono" id="h-margin">—</strong><div class="sub">EBITDA ÷ revenue</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="pane"><h4>Where does monthly revenue go?</h4><p class="desc">COGS, payroll, other operating expenses, and remaining EBITDA</p><div class="stack" id="headcount-stack" aria-label="Monthly revenue allocation"></div><div class="stack-legend"><span><i class="swatch" style="background:#6488cc"></i>COGS</span><span><i class="swatch" style="background:#03a08d"></i>Payroll</span><span><i class="swatch" style="background:#eab45c"></i>Other OpEx</span><span><i class="swatch" style="background:#c9d5dd"></i>EBITDA (if positive)</span></div><p class="desc" style="margin-top:17px;margin-bottom:0">If expenses exceed revenue, the bar is scaled to total costs and EBITDA is negative.</p></div>
+        <div class="pane"><h4>Hiring sensitivity</h4><p class="desc">Impact of one additional employee, with revenue and other assumptions unchanged</p><table class="kv-table"><tbody><tr><td>Monthly cost per employee</td><td id="h-per-employee">—</td></tr><tr><td>Current headcount</td><td id="h-current-hc">—</td></tr><tr><td>EBITDA after one more hire</td><td id="h-next-ebitda">—</td></tr><tr class="total"><td>Max headcount at break-even*</td><td id="h-break-even">—</td></tr></tbody></table><p class="desc" style="margin:13px 0 0">*Assumes all other financial inputs stay constant and all employees have the same modeled cost.</p></div>
+      </div>
+      <div class="insight"><span class="spark" aria-hidden="true">✳</span><div><h4>Analyst observation</h4><p id="headcount-insight" aria-live="polite"></p></div></div>
+      <details class="method"><summary>Show the financial logic</summary><p><code>Monthly payroll = Headcount × Annual salary ÷ 12 × (1 + Benefits/taxes %)</code></p><p><code>Gross profit = Revenue × Gross margin %</code></p><p><code>EBITDA = Gross profit − Payroll − Other operating expenses</code></p><p><code>Break-even maximum headcount = floor((Gross profit − Other OpEx) ÷ Monthly cost per employee)</code></p><p>All employees are assumed to have the same average salary and benefits rate. This scenario ignores hiring timing, commissions, severance, depreciation and other detailed accounting adjustments.</p></details>
+    </section>
+  </div>
+  <div class="lower">
+    <section class="about"><div class="section-kicker">About this project</div><h3>Why I built a Playground</h3><p>I'm transitioning from consumer lending and branch management into financial planning and analysis. I wanted a way to move beyond memorizing definitions and explore how financial drivers affect each other.</p><p>For example: revenue can grow while EBITDA falls. Instead of assuming payroll is the cause, I would want to compare an expense schedule, headcount, and other operating costs before drawing a conclusion.</p><p>The scenarios above are simplified and use synthetic assumptions. They are meant to demonstrate financial reasoning—not to represent a real company's results.</p></section>
+    <section class="about"><div class="section-kicker">Behind the work</div><h3>My approach & AI collaboration</h3><p>I use AI as a learning and development partner. For this public demo, AI assisted with the website code and interface, based on the financial questions and scenario concepts I wanted to explore.</p><p>My focus is on understanding the calculations, changing assumptions, checking whether the outcomes make business sense, and being able to explain the results. I continue to improve both the models and my understanding.</p><div class="steps"><div class="step"><b>1</b><span>Start with a business question.</span></div><div class="step"><b>2</b><span>Identify the drivers and model the relationships.</span></div><div class="step"><b>3</b><span>Test scenarios, question results, and explain what they mean.</span></div></div></section>
+  </div>
+  <footer class="site-footer"><span>© <span id="year">2026</span> Alan Gonzalez · Educational demonstration using simulated data</span><span><a href="https://github.com/AlanRamcesAnalytics/FPNA-Playground">Explore the source files ↗</a></span></footer>
+</main>
+<script>
+(()=>{'use strict';
+  const $=id=>document.getElementById(id);
+  const money=v=>(v<0?'−':'')+'$'+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:0});
+  const compact=v=>(v<0?'−':'')+'$'+(Math.abs(v)/1000).toLocaleString('en-US',{maximumFractionDigits:1})+'k';
+  const fixed=(v,d=1)=>Number(v).toFixed(d)+'%';
+  const vals={saas:{'s-new':80,'s-churn':3,'s-price':50,'s-exp':3,'s-contract':1},variance:{'v-rev':150,'v-cogs':39,'v-pay':62,'v-mark':29,'v-other':12},headcount:{'h-rev':200,'h-hc':12,'h-salary':65,'h-burden':25,'h-gm':75,'h-other':25}};
+  const outputs={'s-new':v=>v,'s-churn':v=>v+'%','s-price':v=>money(v),'s-exp':v=>v+'%','s-contract':v=>v+'%','v-rev':v=>money(v*1000).replace(',000','k'),'v-cogs':v=>'$'+v+'k','v-pay':v=>'$'+v+'k','v-mark':v=>'$'+v+'k','v-other':v=>'$'+v+'k','h-rev':v=>'$'+v+'k','h-hc':v=>v,'h-salary':v=>'$'+v+'k','h-burden':v=>v+'%','h-gm':v=>v+'%','h-other':v=>'$'+v+'k'};
+  const val=id=>Number($(id).value);
+  const setMetric=(id,num,fmt=money)=>{$(id).textContent=fmt(num);$(id).classList.toggle('negative',num<0);$(id).classList.toggle('positive',num>0&&(['v-rev-var','v-ebitda-var','h-ebitda','h-margin'].includes(id)));};
+  function renderLine(data){
+    const svg=$('saas-chart');const w=530,h=242,l=64,r=14,t=18,b=32,pw=w-l-r,ph=h-t-b;
+    const max=Math.max(...data.map(p=>p.mrr),1);const top=Math.ceil(max/20000)*20000||20000;
+    let s='';for(let i=0;i<=4;i++){const v=top*(1-i/4),y=t+ph*i/4;s+=`<line class="chart-gridline" x1="${l}" y1="${y}" x2="${w-r}" y2="${y}"/><text class="chart-label" x="${l-10}" y="${y+3}" text-anchor="end">${compact(v)}</text>`;}
+    const coords=data.map((p,i)=>[l+i*pw/11,t+ph*(1-p.mrr/top)]);
+    const path=coords.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const area=path+` L ${coords.at(-1)[0]} ${t+ph} L ${coords[0][0]} ${t+ph} Z`;
+    s+=`<path d="${area}" fill="#d8f2ec" opacity=".65"/><path d="${path}" fill="none" stroke="#009b89" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    coords.forEach((p,i)=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.7" fill="#009b89"><title>${names[i]}: ${money(data[i].mrr)}</title></circle>`;if(i%2===0||i===11)s+=`<text class="chart-label" x="${p[0]}" y="${h-9}" text-anchor="middle">${names[i]}</text>`;});
+    svg.innerHTML=s;
+  }
+  function renderSaas(){
+    const n=val('s-new'),ch=val('s-churn')/100,price=val('s-price'),ex=val('s-exp')/100,con=val('s-contract')/100;
+    let customers=1000,mrr=customers*price;const data=[];
+    for(let i=0;i<12;i++){
+      const opening=mrr,openingCustomers=customers,churnValue=opening*ch,expansion=opening*ex,contraction=opening*con,newMRR=n*price;
+      mrr=opening+newMRR+expansion-contraction-churnValue;
+      customers=openingCustomers+n-openingCustomers*ch;
+      data.push({mrr,customers,opening,newMRR,expansion,contraction,churnValue,nrr:(opening+expansion-contraction-churnValue)/opening*100,grr:(opening-contraction-churnValue)/opening*100});
+    }
+    const last=data.at(-1);setMetric('k-mrr',last.mrr);setMetric('k-customers',last.customers,v=>Math.round(v).toLocaleString('en-US'));setMetric('k-nrr',last.nrr,v=>fixed(v));setMetric('k-grr',last.grr,v=>fixed(v));renderLine(data);
+    const bridge=[['Opening',last.opening,'base'],['New',last.newMRR,'good'],['Expansion',last.expansion,'good'],['Contraction',-last.contraction,'bad'],['Churn',-last.churnValue,'bad'],['Ending',last.mrr,'base']];
+    const mx=Math.max(...bridge.map(x=>Math.abs(x[1])),1);
+    $('mrr-bridge').innerHTML=bridge.map(([name,amount,color])=>`<div class="bridge-row"><label>${name}</label><div class="bar-track"><div class="bar ${color}" style="width:${Math.max(1,Math.abs(amount)/mx*100)}%"></div></div><b class="mono">${(amount<0?'−':'')+compact(Math.abs(amount))}</b></div>`).join('');
+    const retentionChange=last.nrr-100;
+    const text=retentionChange<0?`NRR is ${fixed(last.nrr)}, meaning existing-customer MRR declines before adding new customers. I would investigate churn and contraction before relying on acquisition to offset the loss.`:retentionChange>0?`NRR is ${fixed(last.nrr)}, meaning expansion more than offsets churn and contraction among existing customers. I would still check whether acquisition costs and operating expenses make this growth profitable.`:`NRR is 100.0%, so existing-customer expansion exactly offsets churn and contraction. New customers are responsible for the net MRR increase.`;
+    $('saas-insight').textContent=text;
+  }
+  function renderVariance(){
+    const b=[140,35,55,20,10],a=[val('v-rev'),val('v-cogs'),val('v-pay'),val('v-mark'),val('v-other')];
+    const budgetE=b[0]-b.slice(1).reduce((x,y)=>x+y,0),actualE=a[0]-a.slice(1).reduce((x,y)=>x+y,0),delta=actualE-budgetE;
+    const impacts=a.map((v,i)=>i===0?v-b[i]:b[i]-v);
+    setMetric('v-rev-var',impacts[0]*1000,compact);setMetric('v-bud-ebitda',budgetE*1000,compact);setMetric('v-act-ebitda',actualE*1000,compact);setMetric('v-ebitda-var',delta*1000,compact);
+    const names=['Revenue','COGS','Payroll','Marketing','Other OpEx'];const max=Math.max(...impacts.map(Math.abs),1);
+    $('variance-bars').innerHTML=impacts.map((v,i)=>`<div class="bridge-row"><label>${names[i]}</label><div class="bar-track"><div class="bar ${v>=0?'good':'bad'}" style="width:${Math.max(1,Math.abs(v)/max*100)}%"></div></div><b class="mono">${(v>=0?'+':'−')+'$'+Math.abs(v)+'k'}</b></div>`).join('');
+    const rows=names.map((n,i)=>`<tr><td>${n}</td><td>$${b[i]}k</td><td>$${a[i]}k</td></tr>`).join('');
+    $('variance-table').querySelector('tbody').innerHTML=rows+`<tr class="total"><td>EBITDA</td><td>${compact(budgetE*1000)}</td><td>${compact(actualE*1000)}</td></tr>`;
+    const pairs=impacts.map((x,i)=>({i,x})).filter(p=>p.i>0&&p.x<0).sort((x,y)=>x.x-y.x);
+    const driver=pairs.length?names[pairs[0].i].toLowerCase():null;
+    $('variance-insight').textContent=delta<0?`EBITDA is ${compact(Math.abs(delta)*1000)} below budget. ${driver?`${names[pairs[0].i]} is the largest unfavorable expense driver (${compact(Math.abs(pairs[0].x)*1000)}). I would review the spending detail and ask whether it generated a measurable benefit.`:'Revenue performance is the main drag. I would review volume, pricing and timing before concluding what happened.'}`:delta>0?`EBITDA is ${compact(delta*1000)} above budget. I would separate favorable revenue performance from cost savings to see whether this improvement is sustainable.`:'EBITDA matches the budget, but individual line-item variances may still offset each other. I would review the drivers rather than stopping at the total.';
+  }
+  function renderHeadcount(){
+    const rev=val('h-rev')*1000,hc=val('h-hc'),salary=val('h-salary')*1000,burden=val('h-burden')/100,gm=val('h-gm')/100,other=val('h-other')*1000;
+    const per=salary/12*(1+burden),payroll=hc*per,cogs=rev*(1-gm),gp=rev*gm,ebitda=gp-payroll-other;
+    setMetric('h-payroll',payroll);setMetric('h-pay-pct',payroll/rev*100,v=>fixed(v));setMetric('h-ebitda',ebitda);setMetric('h-margin',ebitda/rev*100,v=>fixed(v));
+    $('h-per-employee').textContent=money(per);$('h-current-hc').textContent=hc.toString();$('h-next-ebitda').textContent=money(ebitda-per);
+    const maxhc=Math.max(0,Math.floor((gp-other)/per));$('h-break-even').textContent=maxhc.toString();
+    const vals=[cogs,payroll,other,Math.max(0,ebitda)];const denom=Math.max(rev,cogs+payroll+other);
+    const colors=['#6488cc','#03a08d','#eab45c','#c9d5dd'];$('headcount-stack').innerHTML=vals.map((v,i)=>`<div style="width:${v/denom*100}%;background:${colors[i]}" title="${['COGS','Payroll','Other OpEx','Positive EBITDA'][i]}: ${money(v)}"></div>`).join('');
+    $('headcount-insight').textContent=`At these assumptions, one extra employee adds about ${money(per)} in monthly payroll and reduces EBITDA by the same amount unless it also creates revenue or efficiency benefits. ${ebitda<0?'EBITDA is currently negative, so I would check staffing and revenue productivity before recommending more hiring.':'EBITDA is currently positive, but I would compare the cost of additional hiring with expected revenue or service improvements.'}`;
+  }
+  const renders={saas:renderSaas,variance:renderVariance,headcount:renderHeadcount};
+  Object.keys(vals).forEach(group=>{Object.keys(vals[group]).forEach(id=>{$(id).addEventListener('input',()=>{$(id.startsWith('s-')?'o-'+id.slice(2):'o-'+id).textContent=outputs[id](val(id));renders[group]();});});renders[group]();});
+  function activate(id,focus=false){document.querySelectorAll('.tab').forEach(b=>{const yes=b.dataset.panel===id;b.setAttribute('aria-selected',String(yes));b.tabIndex=yes?0:-1;if(yes&&focus)b.focus();});document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='panel-'+id);}
+  document.querySelectorAll('.tab').forEach((tab,i,all)=>{tab.addEventListener('click',()=>activate(tab.dataset.panel));tab.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();let j=e.key==='Home'?0:e.key==='End'?all.length-1:(i+(e.key==='ArrowRight'?1:-1)+all.length)%all.length;activate(all[j].dataset.panel,true);});});
+  document.querySelectorAll('[data-reset]').forEach(b=>b.addEventListener('click',()=>{const group=b.dataset.reset;Object.entries(vals[group]).forEach(([id,v])=>{$(id).value=v;$(id.startsWith('s-')?'o-'+id.slice(2):'o-'+id).textContent=outputs[id](v);});renders[group]();}));
+  $('year').textContent=new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
